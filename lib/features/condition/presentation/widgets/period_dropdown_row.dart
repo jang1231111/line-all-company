@@ -51,7 +51,7 @@ class PeriodDropdownRow extends ConsumerWidget {
             initialValue: periodOptions
                 .firstWhere(
                   (opt) => opt.value == condition.period,
-                  orElse: () => periodOptions.first,
+                  orElse: () => defaultPeriodOption,
                 )
                 .label,
             items: periodOptions.map((opt) => opt.label).toList(),
@@ -66,7 +66,7 @@ class PeriodDropdownRow extends ConsumerWidget {
             onChanged: (v) {
               final selected = periodOptions.firstWhere(
                 (opt) => opt.label == v,
-                orElse: () => periodOptions.first,
+                orElse: () => defaultPeriodOption,
               );
               viewModel.update(condition.copyWith(period: selected.value));
             },

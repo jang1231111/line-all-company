@@ -15,7 +15,7 @@ class ConditionViewModel extends StateNotifier<Condition> {
     // 초기 상태에서 period가 비어있다면 2026-01-01~2026-01-31 안전하게 기본값을 설정합니다.
     if ((state.period == null || state.period!.isEmpty) &&
         periodOptions.isNotEmpty) {
-      state = state.copyWith(period: periodOptions.first.value);
+      state = state.copyWith(period: defaultPeriodOption.value);
     }
   }
 
@@ -38,7 +38,7 @@ class ConditionViewModel extends StateNotifier<Condition> {
 
   void reset() {
     // 초기 상태로 리셋 (period는 기본값으로 설정)
-    state = Condition(period: periodOptions.first.value);
+    state = Condition(period: defaultPeriodOption.value);
   }
 
   void update(Condition condition) {
