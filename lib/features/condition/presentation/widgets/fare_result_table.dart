@@ -224,14 +224,7 @@ class FareResultTable extends ConsumerWidget {
                             onChanged: (value) {
                               ref
                                   .read(conditionViewModelProvider.notifier)
-                                  .update(
-                                    condition.copyWith(
-                                      isCombine: value,
-                                      isRework: value
-                                          ? false
-                                          : condition.isRework,
-                                    ),
-                                  );
+                                  .update(condition.copyWith(isCombine: value));
                             },
                           ),
                           SizedBox(width: 10.w),
@@ -241,14 +234,7 @@ class FareResultTable extends ConsumerWidget {
                             onChanged: (value) {
                               ref
                                   .read(conditionViewModelProvider.notifier)
-                                  .update(
-                                    condition.copyWith(
-                                      isRework: value,
-                                      isCombine: value
-                                          ? false
-                                          : condition.isCombine,
-                                    ),
-                                  );
+                                  .update(condition.copyWith(isRework: value));
                             },
                           ),
                         ],
@@ -432,14 +418,12 @@ class FareResultTable extends ConsumerWidget {
                       itemCount: results.length,
                       itemBuilder: (context, idx) {
                         final row = results[idx];
-                        final double transportMultiplier;
-                        if (condition.isCombine) {
-                          transportMultiplier = 1.8;
-                        } else if (condition.isRework) {
-                          transportMultiplier = 1.5;
-                        } else {
-                          transportMultiplier = 1.0;
-                        }
+                        final combineMultiplier = condition.isCombine
+                            ? 1.8
+                            : 1.0;
+                        final reworkMultiplier = condition.isRework ? 1.5 : 1.0;
+                        final transportMultiplier =
+                            combineMultiplier * reworkMultiplier;
 
                         // 인천(1.2) / 평택(1.18) 역산율
                         final divRate = isIncheonSection
