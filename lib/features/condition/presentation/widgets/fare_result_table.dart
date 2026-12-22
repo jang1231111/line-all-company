@@ -190,70 +190,71 @@ class FareResultTable extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center, // 전체 중앙 정렬로 변경
                   children: [
-                    // 1. 타이틀 + COMBINE 행
+                    // 1. 타이틀 행
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // 타이틀 파트
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.bar_chart,
-                              color: Colors.indigo,
-                              size: 20.sp,
-                            ),
-                            SizedBox(width: 5.w),
-                            Text(
-                              '운임 계산 결과',
-                              style: TextStyle(
-                                fontSize: 18.sp,
-                                color: Colors.black87,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
+                        Icon(
+                          Icons.bar_chart,
+                          color: Colors.indigo,
+                          size: 20.sp,
                         ),
-                        // COMBINE 파트
-                        Row(
-                          children: [
-                            Text(
-                              'COMBINE (180%)',
-                              style: TextStyle(
-                                fontSize: 13.sp, // 더 좁은 공간을 위해 약간 축소
-                                fontWeight: FontWeight.bold,
-                                color: Colors.indigo.shade700,
-                              ),
-                            ),
-                            SizedBox(width: 4.w),
-                            Tooltip(
-                              message: '동일화주 운송 시 컨테이너 가격의 180%가 적용됩니다.',
-                              triggerMode: TooltipTriggerMode.tap,
-                              child: Icon(
-                                Icons.info_outline,
-                                size: 14.sp,
-                                color: Colors.indigo.shade300,
-                              ),
-                            ),
-                            SizedBox(width: 2.w),
-                            Transform.scale(
-                              scale: 0.7, // 공간 확보를 위해 스케일 축소
-                              child: Switch(
-                                value: condition.isCombine,
-                                activeColor: Colors.indigo,
-                                onChanged: (value) {
-                                  ref
-                                      .read(conditionViewModelProvider.notifier)
-                                      .update(
-                                        condition.copyWith(isCombine: value),
-                                      );
-                                },
-                              ),
-                            ),
-                          ],
+                        SizedBox(width: 5.w),
+                        Text(
+                          '운임 계산 결과',
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            color: Colors.black87,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 6.h),
+
+                    // 2. COMBINE / 재작업 운송 토글 행 (1줄 콤팩트 배치)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildTransportToggle(
+                            label: 'COMBINE (180%)',
+                            tooltip: '동일화주 운송 시 컨테이너 가격의 180%가 적용됩니다.',
+                            value: condition.isCombine,
+                            onChanged: (value) {
+                              ref
+                                  .read(conditionViewModelProvider.notifier)
+                                  .update(
+                                    condition.copyWith(
+                                      isCombine: value,
+                                      isRework: value
+                                          ? false
+                                          : condition.isRework,
+                                    ),
+                                  );
+                            },
+                          ),
+                          SizedBox(width: 10.w),
+                          _buildTransportToggle(
+                            label: '재작업 운송 (150%)',
+                            value: condition.isRework,
+                            onChanged: (value) {
+                              ref
+                                  .read(conditionViewModelProvider.notifier)
+                                  .update(
+                                    condition.copyWith(
+                                      isRework: value,
+                                      isCombine: value
+                                          ? false
+                                          : condition.isCombine,
+                                    ),
+                                  );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
 
                     // 2. 할증 적용 버튼 + 지역 배지 행
                     Row(
@@ -431,9 +432,14 @@ class FareResultTable extends ConsumerWidget {
                       itemCount: results.length,
                       itemBuilder: (context, idx) {
                         final row = results[idx];
-                        final combineMultiplier = condition.isCombine
-                            ? 1.8
-                            : 1.0;
+                        final double transportMultiplier;
+                        if (condition.isCombine) {
+                          transportMultiplier = 1.8;
+                        } else if (condition.isRework) {
+                          transportMultiplier = 1.5;
+                        } else {
+                          transportMultiplier = 1.0;
+                        }
 
                         // 인천(1.2) / 평택(1.18) 역산율
                         final divRate = isIncheonSection
@@ -504,13 +510,13 @@ class FareResultTable extends ConsumerWidget {
                         }
 
                         // 최종 가격 계산
-                        // 공식: percentSurchargeBase × (1 + appliedSurchargeRate) × combineMultiplier × cancellationRate
+                        // 공식: percentSurchargeBase × (1 + appliedSurchargeRate) × transportMultiplier × cancellationRate
                         //          + surchargeFixedAmount + regionalFixedExtra
                         // 참고: regionalFixedExtra는 단독 모드 거리구간에서만 발생
                         final ft20WithSurcharge =
                             (((percentSurchargeBase20 *
                                             (1 + appliedSurchargeRate) *
-                                            combineMultiplier) *
+                                            transportMultiplier) *
                                         cancellationFeeAmount /
                                         100)
                                     .round() *
@@ -520,7 +526,7 @@ class FareResultTable extends ConsumerWidget {
                         final ft40WithSurcharge =
                             (((percentSurchargeBase40 *
                                             (1 + appliedSurchargeRate) *
-                                            combineMultiplier) *
+                                            transportMultiplier) *
                                         cancellationFeeAmount /
                                         100)
                                     .round() *
@@ -567,12 +573,11 @@ class FareResultTable extends ConsumerWidget {
                               ft20WithSurcharge: ft20WithSurcharge,
                               ft40WithSurcharge: ft40WithSurcharge,
                               on20Tap: () {
-                                final labels = List<String>.from(
-                                  condition.surchargeResult.labels,
-                                );
-                                if (condition.isCombine) {
-                                  labels.add('COMBINE 운송');
-                                }
+                                final labels = [
+                                  ...condition.surchargeResult.labels,
+                                  if (condition.isCombine) 'COMBINE 운송',
+                                  if (condition.isRework) '재작업 운송',
+                                ];
                                 selectedFareNotifier.toggle(
                                   row: row,
                                   type: FareType.ft20,
@@ -582,12 +587,11 @@ class FareResultTable extends ConsumerWidget {
                                 );
                               },
                               on40Tap: () {
-                                final labels = List<String>.from(
-                                  condition.surchargeResult.labels,
-                                );
-                                if (condition.isCombine) {
-                                  labels.add('COMBINE 운송');
-                                }
+                                final labels = [
+                                  ...condition.surchargeResult.labels,
+                                  if (condition.isCombine) 'COMBINE 운송',
+                                  if (condition.isRework) '재작업 운송',
+                                ];
                                 selectedFareNotifier.toggle(
                                   row: row,
                                   type: FareType.ft40,
@@ -607,6 +611,53 @@ class FareResultTable extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildTransportToggle({
+    required String label,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+    String? tooltip,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 13.sp,
+            fontWeight: FontWeight.bold,
+            color: Colors.indigo.shade700,
+          ),
+        ),
+        if (tooltip != null) ...[
+          SizedBox(width: 3.w),
+          Tooltip(
+            message: tooltip,
+            triggerMode: TooltipTriggerMode.tap,
+            child: Icon(
+              Icons.info_outline,
+              size: 14.sp,
+              color: Colors.indigo.shade300,
+            ),
+          ),
+        ],
+        SizedBox(width: 2.w),
+        SizedBox(
+          height: 24.h,
+          width: 38.w,
+          child: Transform.scale(
+            scale: 0.68,
+            child: Switch(
+              value: value,
+              activeThumbColor: Colors.indigo,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

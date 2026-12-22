@@ -21,5 +21,6 @@ abstract class Condition with _$Condition {
     String? cancellationFee, // 취소료 드롭다운 value
     @Default(SurchargeResult()) SurchargeResult surchargeResult, // 기본값 적용
     @Default(false) bool isCombine, // COMBINE 운송 여부
+    @Default(false) bool isRework, // 재작업 운송 여부
   }) = _Condition;
 }
