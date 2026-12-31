@@ -4,7 +4,7 @@
 // 2026년도 기간 상수 및 헬퍼
 // ─────────────────────────────────────────
 
-/// 2027년 1월 운영지침(미리보기) 기간 값
+/// 2027년 1월 운영지침 기간 값
 const kPeriod2027Jan = '2027-01-01~2027-01-31';
 
 /// 2026년 11월 운영지침 기간 값
@@ -44,7 +44,7 @@ class DropdownOption {
 }
 
 /// 앱 실행 및 초기화 시 기본으로 선택되는 기간 값
-const kDefaultPeriod = kPeriod2026Nov;
+const kDefaultPeriod = kPeriod2027Jan;
 
 /// 기본 선택 기간 옵션
 DropdownOption get defaultPeriodOption => periodOptions.firstWhere(
@@ -54,8 +54,8 @@ DropdownOption get defaultPeriodOption => periodOptions.firstWhere(
 
 // 드롭다운 옵션들
 const periodOptions = [
-  DropdownOption(value: kPeriod2027Jan, label: '2027년 01월 (미리보기)'),
-  DropdownOption(value: kPeriod2026Nov, label: '2026년 11월 (11월 01일 ~ 진행중)'),
+  DropdownOption(value: kPeriod2027Jan, label: '2027년 01월 (01월 01일 ~ 진행중)'),
+  DropdownOption(value: kPeriod2026Nov, label: '2026년 11월 (11월 01일 ~ 12월 31일)'),
   DropdownOption(value: kPeriod2026Aug, label: '2026년 08월 (08월 01일 ~ 10월 31일)'),
   // ─── 2026년 02월 공시 (두 가지 운영지침) ───
   // DropdownOption(
